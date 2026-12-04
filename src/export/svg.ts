@@ -28,11 +28,12 @@ export function exportProblems(doc: LogoDocument, ev: Evaluation): ExportProblem
   if (doc.shapes.length === 0) return [{ text: 'Nothing to export yet.' }];
   const out: ExportProblem[] = [];
   for (const c of ev.construction) {
-    if (c.invalid) out.push({ text: `Shape ${doc.shapes.findIndex((s) => s.id === c.shapeId) + 1} has an outline that can't be built.`, shapeId: c.shapeId });
+    if (c.invalid && !c.hidden) out.push({ text: `Shape ${doc.shapes.findIndex((s) => s.id === c.shapeId) + 1} has an outline that can't be built.`, shapeId: c.shapeId });
   }
   for (const e of ev.mark.errors) out.push({ text: `The merge could not be resolved exactly: ${e.message}` });
   if (out.length === 0 && ev.mark.pieces.length === 0) {
-    out.push({ text: doc.shapes.some((s) => s.role === 'add') ? 'The cut shapes remove the whole mark.' : 'Nothing to export yet.' });
+    const visible = doc.shapes.filter((s) => !s.hidden);
+    out.push({ text: visible.length === 0 ? 'Every shape is hidden.' : visible.some((s) => s.role === 'add') ? 'The cut shapes remove the whole mark.' : 'Nothing to export yet.' });
   }
   return out;
 }

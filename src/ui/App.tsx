@@ -16,7 +16,8 @@ import { Canvas } from '../render/Canvas';
 import { EXAMPLES } from '../examples';
 import { initState, reducer, type UiState } from './state';
 import { ExportDialog } from './ExportDialog';
-import { NAMES, NewMarkDialog } from './NewMarkDialog';
+import { NewMarkDialog } from './NewMarkDialog';
+import { ShapesList } from './ShapesPanel';
 import { buildSvg, exportProblems, finishSvg } from '../export/svg';
 import { loadSvgo, svgoNow } from '../export/svgo-loader';
 import { copySvg } from './clipboard';
@@ -57,6 +58,12 @@ function selectedShapeIds(s: UiState): string[] {
 }
 
 function hintFor(s: UiState): string {
+  const hidden = s.history.present.doc.shapes.filter((x) => x.hidden).length;
+  const base = hintBase(s);
+  return hidden ? `${hidden} hidden · ${base}` : base;
+}
+
+function hintBase(s: UiState): string {
   if (s.pickCentre) return 'Click a grid point for the repeat centre · Esc cancels';
   if (s.paperPreview) return 'Paper preview · \\ to return to the canvas';
   if (s.mode === 'place') {
@@ -108,13 +115,14 @@ export function App() {
       if (mod && k.toLowerCase() === 'a') {
         // Select all points of the selected shape(s), or every point with Shift (SPEC.md §8).
         const shapes = e.shiftKey || selectedShapeIds(state).length === 0 ? doc.shapes : doc.shapes.filter((sh) => selectedShapeIds(state).includes(sh.id));
-        return run({ type: 'select', ids: shapes.flatMap((sh) => sh.path.vertices.map((v) => v.id)) });
+        return run({ type: 'select', ids: shapes.filter((sh) => !sh.locked).flatMap((sh) => sh.path.vertices.map((v) => v.id)) });
       }
       if (mod && k.toLowerCase() === 'e') return run({ type: 'dialog', value: 'export' });
       if (mod && k.toLowerCase() === 's') { e.preventDefault(); saveProject(doc); return; }
       if (mod && k.toLowerCase() === 'o') { e.preventDefault(); fileInput.current?.click(); return; }
       if (mod && e.shiftKey && k.toLowerCase() === 'c') { e.preventDefault(); void quickCopy(); return; }
       if (mod) return;
+      if (k === 'l' || k === 'L') return run({ type: 'shapesPanel' });
       if (k === 'p' || k === 'P') return run({ type: 'mode', mode: 'place' });
       if (k === 'v' || k === 'V') return run({ type: 'mode', mode: 'adjust' });
       if (k === '\\') return run({ type: 'paperPreview' });
@@ -255,6 +263,7 @@ export function App() {
     dispatch({ type: 'command', command: { type: 'setGrid', grid: { ...g, ...patch } as GridDef }, label: 'Grid' });
 
   const blocked = exportProblems(doc, evaluated);
+  const hiddenCount = doc.shapes.filter((sh) => sh.hidden).length;
   const issues = evaluated.issues.filter((i) => i.kind === 'corner' && i.issue.kind !== 'degenerate');
   // Line width: the selected line's width, else the width new lines will use.
   const strokeShapes = doc.shapes.filter((sh) => shapeIds.includes(sh.id) && sh.paint.kind === 'stroke');
@@ -265,8 +274,8 @@ export function App() {
   };
 
   return (
-    <div class="app">
-      <aside class="rail" aria-label="Controls">
+    <div class={`app${state.shapesPanel ? '' : ' no-shapes'}`}>
+      <aside class="shapes-panel" aria-label="Mark and shapes" hidden={!state.shapesPanel}>
         <header class="rail-head">
           <input class="mark-name" id="mark-name" aria-label="Mark name" value={doc.name} onChange={(e) => dispatch({ type: 'command', command: { type: 'rename', name: (e.target as HTMLInputElement).value }, label: 'Rename' })} />
           <div class="row">
@@ -279,27 +288,39 @@ export function App() {
             <button type="button" class="btn" disabled={state.history.past.length === 0} onClick={() => dispatch({ type: 'undo' })} aria-label="Undo">Undo</button>
             <button type="button" class="btn" disabled={state.history.future.length === 0} onClick={() => dispatch({ type: 'redo' })} aria-label="Redo">Redo</button>
           </div>
-          <label class="field">Examples
-            <select id="examples" value="" onChange={(e) => {
-              const ex = EXAMPLES.find((x) => x.id === (e.target as HTMLSelectElement).value);
-              (e.target as HTMLSelectElement).value = '';
-              (e.target as HTMLSelectElement).blur();
-              if (!ex) return;
-              dispatch({ type: 'command', command: { type: 'replace', doc: ex.build() }, label: `Open ${ex.name}` });
-              dispatch({ type: 'mode', mode: 'adjust' });
-              dispatch({ type: 'status', text: `${ex.name}: ${ex.note} Undo to go back.` });
-            }}>
-              <option value="">Open an example…</option>
-              {/* Grouped by grid type, the current grid's type first. */}
-              {[g.preset, ...PRESETS.filter((p) => p !== g.preset)].map((preset) => (
-                <optgroup label={NAMES[preset]}>
-                  {EXAMPLES.filter((x) => x.grid === preset).map((x) => <option value={x.id}>{x.name}</option>)}
-                </optgroup>
-              ))}
-            </select>
-          </label>
           {!initial.autosave ? <p class="note warn">Not autosaving in this browser.</p> : null}
         </header>
+
+        <section class="group shapes-section" aria-labelledby="shapes-label">
+          <h2 class="label" id="shapes-label">Shapes <span class="note">first applied at the top</span></h2>
+          <ShapesList doc={doc} state={state} construction={evaluated.construction} dispatch={dispatch} />
+          {hiddenCount ? <p class="note warn">{hiddenCount} hidden shape{hiddenCount === 1 ? ' is' : 's are'} left out of the mark.</p> : null}
+        </section>
+      </aside>
+
+
+      <main class="stage">
+        <div class="canvas-wrap">
+          <Canvas state={state} dispatch={dispatch} mark={evaluated.mark} construction={evaluated.construction} />
+        </div>
+        {state.dialog === 'new' ? (
+          <NewMarkDialog firstVisit={firstVisit.current} onCreate={createMark} onExample={openExample}
+            onClose={() => { firstVisit.current = false; dispatch({ type: 'dialog', value: null }); }} />
+        ) : null}
+        {state.dialog === 'export' ? (
+          <ExportDialog doc={doc} evaluated={evaluated} dispatch={dispatch}
+            onClose={() => dispatch({ type: 'dialog', value: null })}
+            onShow={(id) => {
+              const sh = doc.shapes.find((x) => x.id === id);
+              dispatch({ type: 'dialog', value: null });
+              dispatch({ type: 'mode', mode: 'adjust' });
+              dispatch({ type: 'select', ids: sh ? sh.path.vertices.map((v) => v.id) : [] });
+            }} />
+        ) : null}
+        <p class={`hint ${showStatus?.tone === 'error' ? 'error' : ''}`} aria-live="polite">{showStatus ? showStatus.text : hintFor(state)}</p>
+      </main>
+
+      <aside class="rail" aria-label="Controls">
 
         <section class="group" aria-labelledby="grid-label">
           <h2 class="label" id="grid-label">Grid</h2>
@@ -393,27 +414,6 @@ export function App() {
           <button type="button" class="btn" disabled={blocked.length > 0} title={blocked[0]?.text ?? 'Copy the SVG with the current export settings (⌘⇧C)'} aria-keyshortcuts="Meta+Shift+C" onClick={() => void quickCopy()}>Copy SVG</button>
         </section>
       </aside>
-
-      <main class="stage">
-        <div class="canvas-wrap">
-          <Canvas state={state} dispatch={dispatch} mark={evaluated.mark} construction={evaluated.construction} />
-        </div>
-        {state.dialog === 'new' ? (
-          <NewMarkDialog firstVisit={firstVisit.current} onCreate={createMark} onExample={openExample}
-            onClose={() => { firstVisit.current = false; dispatch({ type: 'dialog', value: null }); }} />
-        ) : null}
-        {state.dialog === 'export' ? (
-          <ExportDialog doc={doc} evaluated={evaluated} dispatch={dispatch}
-            onClose={() => dispatch({ type: 'dialog', value: null })}
-            onShow={(id) => {
-              const sh = doc.shapes.find((x) => x.id === id);
-              dispatch({ type: 'dialog', value: null });
-              dispatch({ type: 'mode', mode: 'adjust' });
-              dispatch({ type: 'select', ids: sh ? sh.path.vertices.map((v) => v.id) : [] });
-            }} />
-        ) : null}
-        <p class={`hint ${showStatus?.tone === 'error' ? 'error' : ''}`} aria-live="polite">{showStatus ? showStatus.text : hintFor(state)}</p>
-      </main>
     </div>
   );
 }

@@ -166,6 +166,7 @@ export function ExportDialog({ doc, evaluated, dispatch, onClose, onShow }: Prop
             </div>
           ) : null}
 
+          {doc.shapes.some((x) => x.hidden) ? <p class="note warn">{doc.shapes.filter((x) => x.hidden).length} hidden shape(s) are left out of this export.</p> : null}
           <p class="note export-meta" aria-live="polite">
             {out ? (format === 'svg' ? `${fmtN(out.width)} × ${fmtN(out.height)} · ${paths} path${paths === 1 ? '' : 's'} · ${kb} KB` : `${px!.w} × ${px!.h} px`) : ' '}
           </p>

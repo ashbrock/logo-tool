@@ -43,23 +43,23 @@ There is **one working screen** plus two dialogs. Exact sizes, colours and type 
 ### 4.1 Working screen
 
 ```
-┌──────────┬──────────────────────────────────────────────┐
-│          │  ruler (cells)                               │
-│  RAIL    │ ┌──────────────────────────────────────────┐ │
-│  240 px  │ │                                          │ │
-│          │ │              CANVAS (SVG)                │ │
-│ mark     │ │      grid · construction · mark          │ │
-│ grid     │ │                                          │ │
-│ mode     │ └──────────────────────────────────────────┘ │
-│ point    │  hint line (context shortcuts / messages)    │
-│ shape    │                                              │
-│ symmetry │                                              │
-│ export   │                                              │
-└──────────┴──────────────────────────────────────────────┘
+┌───────────┬─────────────────────────────────┬────────────┐
+│ MARK      │  ruler (cells)                  │ GRID       │
+│ name      │ ┌─────────────────────────────┐ │ MODE       │
+│ New/Open/ │ │                             │ │ POINT      │
+│ Save      │ │        CANVAS (SVG)         │ │ SHAPE      │
+│ undo/redo │ │ grid · construction · mark  │ │ LINES      │
+│───────────│ │                             │ │ VIEW       │
+│ SHAPES    │ └─────────────────────────────┘ │            │
+│ (list, in │  hint line                      │────────────│
+│  order)   │                                 │ Export…    │
+└───────────┴─────────────────────────────────┴────────────┘
+  200 px, L hides                                 240 px
 ```
 
-- **Rail** (left, fixed width). From top to bottom:
-  1. **Mark:** name (editable), the project menu (New, Open project file, Save project file, Examples), undo and redo.
+- **Shapes panel** (left, `--shapes-width`, collapsible with L): the mark's name, New, Open project file, Save project file, undo and redo, then the **Shapes list** (§6.12). Examples are opened from the New-mark dialog (§4.2).
+- **Rail** (right, `--rail-width`). From top to bottom:
+  1. **Mark:** moved to the shapes panel.
   2. **Grid:** type (read-only once points exist), size in cells, subdivision, and type parameters (slant, isometric ratio, rotation, polar rings and rays, typographic rows). Also snap targets (whole cells / sub-steps).
   3. **Mode:** Place · Adjust · Tile.
   4. **Point** (shown when points are selected): coordinates, corner type (auto, outer, round, inward), radius. Mixed values in a multi-selection show as "mixed".
@@ -187,6 +187,15 @@ At radius 0 all four types give a sharp corner exactly on the point.
 - Copies take part in merge, cut and intersect exactly like their source, in the source's place in the evaluation order. Their points can't be selected, and clicking a copy selects its source.
 - **Detach** turns copies into ordinary shapes. It's only offered when every copy's points land on lattice points (for example a 4-fold repeat on a square grid). Otherwise it's disabled, and its tooltip says why.
 - One-off transforms (Shift+H mirror horizontally, Shift+V mirror vertically, E / Shift+E rotate by the grid step) apply to the selected shapes. They're only offered when the result stays on the lattice, because they change stored points.
+
+### 6.12 Shapes list
+- A flat list of the mark's shapes **in evaluation order** (top is applied first). No groups, no nesting, no opacity or blend modes: it is the construction recipe.
+- Each row: the role glyph (+ add, − cut, ∩ intersect), a thumbnail of the shape's own outline, "Shape n" with its kind (fill / line) and repeat (e.g. "×8"), and buttons for **hide** and **lock**.
+- **Click** a row to select the shape's points (Adjust mode); **Shift-click** adds or removes it. Hovering a row outlines that shape on the canvas. The rows of selected shapes are highlighted.
+- **Reorder** by dragging a row, or with Alt+↑ / Alt+↓ on a focused row. Order changes the result, so the canvas updates live. Reordering is one undoable step.
+- **Hide** leaves the shape out of the mark and the export; it is drawn as a dashed outline so it can't be forgotten. The hint line and the export dialog say how many shapes are hidden.
+- **Lock** keeps the shape in the mark but its points can't be clicked, box-selected, picked up by Cmd+A or dragged. Locking a shape deselects its points.
+- Hide and lock are saved with the mark and are undoable.
 
 ### 6.10 Export
 1. Press Cmd+E or choose **Export…**. The dialog opens with the last-used settings (§4.3).

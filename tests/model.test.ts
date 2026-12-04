@@ -11,6 +11,8 @@ import { parseProject, serialize } from '../src/persist/project';
 import { evaluateDocument } from '../src/pipeline/resolve';
 import { writePath } from '../src/export/write-path';
 import { engine } from './paper-engine';
+import { EXAMPLES } from '../src/examples';
+import { exportProblems } from '../src/export/svg';
 
 const RUNS = Number(process.env.FC_RUNS ?? 200);
 const sq = (w: number, h: number, sub: 1 | 2 = 1): GridDef => ({ ...defaultGrid('square'), width: w, height: h, subdivision: sub } as GridDef);
@@ -219,5 +221,37 @@ describe('P8: project files round-trip', () => {
     expect(parseProject(JSON.stringify({ app: 'logo-tool', schema: 99, doc: {} }))).toEqual({ ok: false, error: 'This file was made by a newer version of the tool.' });
     const bad = { ...emptyDocument(sq(2, 2)), shapes: [{ id: 's1', path: { vertices: [{ id: 'v2', at: { u: 9, v: 9 }, corner: 'round', radius: 0 }], segments: [], closed: false }, paint: { kind: 'fill' }, role: 'add', repeat: { kind: 'none' }, jointRadius: 0 }] };
     expect(parseProject(JSON.stringify({ app: 'logo-tool', schema: 1, doc: bad })).ok).toBe(false);
+  });
+});
+
+describe('shape flags: hide and lock (SPEC.md §6.12)', () => {
+  const build = () => EXAMPLES.find((e) => e.id === 'thunderbolt')!.build();
+  it('a hidden shape leaves the mark but stays as construction; showing it restores the result exactly', () => {
+    const doc = build();
+    const cut = doc.shapes[1]!;
+    const before = evaluateDocument(doc, engine);
+    const r = apply(doc, { type: 'setShapeFlags', shapeId: cut.id, hidden: true });
+    if (!r.ok) throw new Error(r.error);
+    expect(validateDocument(r.doc)).toEqual([]);
+    const hidden = evaluateDocument(r.doc, engine);
+    expect(hidden.construction.find((c) => c.shapeId === cut.id)?.hidden).toBe(true);
+    const area = (m: typeof hidden.mark) => m.pieces.reduce((a, p) => a + contourArea(p.outer) + p.holes.reduce((h, c) => h + contourArea(c), 0), 0);
+    expect(area(hidden.mark)).toBeGreaterThan(area(before.mark)); // the cut no longer removes anything
+    const back = apply(r.doc, { type: 'setShapeFlags', shapeId: cut.id, hidden: false });
+    if (!back.ok) throw new Error(back.error);
+    expect(back.doc).toEqual(doc); // stored only when on: showing returns the identical document
+    expect(area(evaluateDocument(back.doc, engine).mark)).toBeCloseTo(area(before.mark), 12);
+  });
+  it('lock is stored, validated and survives a save and open', () => {
+    const doc = build();
+    const r = apply(doc, { type: 'setShapeFlags', shapeId: doc.shapes[0]!.id, locked: true });
+    if (!r.ok) throw new Error(r.error);
+    const reopened = parseProject(serialize(r.doc));
+    expect(reopened.ok && reopened.doc.shapes[0]!.locked).toBe(true);
+  });
+  it('every shape hidden: export says so', () => {
+    let doc = build();
+    for (const s of doc.shapes) { const r = apply(doc, { type: 'setShapeFlags', shapeId: s.id, hidden: true }); if (r.ok) doc = r.doc; }
+    expect(exportProblems(doc, evaluateDocument(doc, engine))[0]!.text).toBe('Every shape is hidden.');
   });
 });

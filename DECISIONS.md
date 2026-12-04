@@ -172,3 +172,10 @@ One or two lines per significant decision, with the reason. Newest last.
 - **At least two examples per grid type, grouped rather than filtered.** Opening an example replaces the whole mark, grid included, so hiding other types' examples would hide exactly what a curious user wants. The New-mark dialog shows the selected type's examples; the rail menu shows all of them, with the current type's group first. A test enforces two or more per type.
 - **Descriptive names, never reference file names** (designer's request), also enforced by a test. The reference rebuilds now live in the examples (Block P, Rounded diagonals, Isometric E, Slanted P, Rays in a frame, Curled wordmark, Ribbon, Wireframe cube P), and the reconstruction tests load them from there, so each is built once. Only the tests keep the file names, to know which original to compare against.
 - **New examples fill the types without references:** Cube with a Y cut (isometric), Segmented dial (polar), Hexagon with a triangle cut and Nested chevrons (triangular), Letter n and Letter b (typographic, flat-ended strokes on the named rows).
+
+## Shapes panel
+
+- **A flat Shapes list, not a layers panel** (designer's decision; CLAUDE.md updated). The list is the construction recipe in evaluation order, so reordering changes the result and the canvas shows that live. No groups, nesting, opacity or blend modes, which keeps the tool away from Figma and Illustrator territory.
+- **Shapes on the left, controls on the right.** Splitting "what the mark is made of" from "how to change the selection" ends the overlong single rail. The shapes panel is narrower (200 px) and hides with L, so the canvas can stay dominant on 1280 px screens.
+- **Hide removes a shape from the mark and the export; lock removes it from selection.** Both are saved and undoable. Hidden shapes stay visible as dashed outlines, and the export dialog warns when any are hidden, so a hidden cut can't silently change an exported file.
+- **Examples live only in the New-mark dialog** for now (designer's call); the rail menu is gone.

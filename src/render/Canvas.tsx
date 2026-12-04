@@ -77,7 +77,8 @@ export function Canvas({ state, dispatch, mark, construction }: Props) {
     return n;
   };
 
-  const allVertices = doc.shapes.flatMap((s) => s.path.vertices.map((v, i) => ({ shape: s, v, i })));
+  // Locked shapes' points can't be hit, box-selected or dragged, and aren't drawn (SPEC.md §6.12).
+  const allVertices = doc.shapes.filter((s) => !s.locked).flatMap((s) => s.path.vertices.map((v, i) => ({ shape: s, v, i })));
   const hitVertex = (q: Vec2) => {
     let best: (typeof allVertices)[number] | null = null, bd = px(10);
     for (const x of allVertices) {
@@ -234,11 +235,20 @@ export function Canvas({ state, dispatch, mark, construction }: Props) {
   for (let j = 0; j <= H; j++) ruler.push(<text key={`ry${j}`} x={-px(10)} y={j + px(4)} font-size={px(11)} class="ruler-num" text-anchor="end" fill="var(--canvas-ruler)" font-family="var(--font-mono)">{j}</text>);
 
   const markD = writePath(mark.pieces.flatMap((p) => [p.outer, ...p.holes]), { scale: 1, precision: 5 });
-  const cutOutlines = doc.shapes.filter((s) => s.role !== 'add').map((s) => {
+  const cutOutlines = doc.shapes.filter((s) => s.role !== 'add' && !s.hidden).map((s) => {
     const c = construction.find((x) => x.shapeId === s.id);
     return c && c.contours.length ? <path key={`cut${s.id}`} d={writePath([...c.contours], { scale: 1, precision: 5 })} fill="none" stroke="var(--canvas-cut)" stroke-width={1.25} stroke-dasharray="6 4" {...ve} /> : null;
   });
-  const invalid = construction.filter((c) => c.invalid).map((c) => {
+  // Hidden shapes: a dashed outline so they can't be forgotten (DESIGN.md §5).
+  const hiddenOutlines = construction.filter((c) => c.hidden && c.contours.length).map((c) => (
+    <path key={`hid${c.shapeId}`} d={writePath([...c.contours], { scale: 1, precision: 5 })} fill="none" stroke="var(--canvas-ghost)" stroke-width={1.25} stroke-dasharray="4 3" {...ve} />
+  ));
+  // The shape whose row is hovered in the Shapes list.
+  const hoverC = state.hoverShape ? construction.find((c) => c.shapeId === state.hoverShape) : undefined;
+  const hoverOutline = hoverC && hoverC.contours.length ? (
+    <path class="hover-outline" d={writePath([...hoverC.contours], { scale: 1, precision: 5 })} fill="none" stroke="var(--canvas-active)" stroke-width={1.5} {...ve} />
+  ) : null;
+  const invalid = construction.filter((c) => c.invalid && !c.hidden).map((c) => {
     const s = doc.shapes.find((x) => x.id === c.shapeId);
     if (!s || s.path.vertices.length < 2) return null;
     const pts = s.path.vertices.map((v) => P(v.at));
@@ -372,11 +382,12 @@ export function Canvas({ state, dispatch, mark, construction }: Props) {
     >
       <rect x={-MARGIN} y={-MARGIN} width={W + 2 * MARGIN + XR} height={H + 2 * MARGIN} fill={paper ? 'var(--paper-bg)' : 'var(--canvas-bg)'} />
       {paper ? null : <g>{lines}{rows}{crosses}{ruler}</g>}
-      {paper ? null : <g>{cutOutlines}</g>}
+      {paper ? null : <g>{cutOutlines}{hiddenOutlines}</g>}
       <path d={markD} fill={paper ? doc.export.colour : 'var(--canvas-mark)'} />
       {paper ? null : <g>{invalid}{circles}{placingPath}</g>}
       <g>{repeatGuides}</g>
       <g>{selectedOutlines}</g>
+      {paper ? null : hoverOutline}
       <g>{points}</g>
       {radiusHandle}
       {box}

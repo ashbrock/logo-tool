@@ -48,6 +48,10 @@ export interface Shape {
   readonly role: 'add' | 'cut' | 'intersect';
   readonly repeat: Repeat;
   readonly jointRadius: Len240;
+  /** Left out of the mark and the export; drawn as a dashed outline (SPEC.md §6.12). */
+  readonly hidden?: boolean;
+  /** Its points can't be selected or moved (SPEC.md §6.12). */
+  readonly locked?: boolean;
 }
 
 export interface NamedRadius {

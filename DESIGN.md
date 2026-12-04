@@ -93,8 +93,8 @@ The ratio is about 1.17, with the base anchored at 13 px for dense desktop contr
 | `--type-label` | 11 / 16 px | mono 500, uppercase, tracking +0.08em | Rail section labels |
 | `--type-body` | 13 / 20 px | mono 400 | Control text, values, dialog body |
 | `--type-strong` | 13 / 20 px | mono 600 | Active segmented option, primary button |
-| `--type-heading` | 16 / 24 px | mono 600 | Dialog and sheet section headings |
-| `--type-title` | 20 / 28 px | mono 600 | Mark name in rail header, dialog titles |
+| `--type-heading` | 16 / 24 px | mono 600 | Mark name at the top of the shapes panel, dialog and sheet section headings |
+| `--type-title` | 20 / 28 px | mono 600 | Dialog titles |
 
 Numbers use `font-variant-numeric: tabular-nums` everywhere. Coordinates are written `(3, 1)` or `(1.5, 4)`, with two decimals only when sub-steps aren't halves (e.g. `0.30`, `(3.375, 2)` is shown as `(3⅜, 2)` when subdivision is 8). Radius and width are always shown in cells: as an exact fraction when it is a simple one (1/8, 7/24, 11/16, 1 1/2), otherwise as a decimal (0.3). See `SPEC.md` §6.6.
 
@@ -114,7 +114,8 @@ Numbers use `font-variant-numeric: tabular-nums` everywhere. Coordinates are wri
 
 | Token | Value | Use |
 |---|---|---|
-| `--rail-width` | 240 px | Fixed rail width |
+| `--rail-width` | 240 px | Controls rail (right) |
+| `--shapes-width` | 200 px | Shapes panel (left), collapsible |
 | `--hint-height` | 32 px | Hint line height |
 | `--ruler-size` | 24 px | Ruler band thickness |
 | `--control-height` | 32 px | Buttons, inputs, segmented controls, selects |
@@ -149,7 +150,8 @@ Numbers use `font-variant-numeric: tabular-nums` everywhere. Coordinates are wri
 
 ## 5. Layout
 
-- The rail is on the left at `--rail-width`, with the full-height surface separated by a 1 px `--color-border`. Sections are separated by `--space-3` and a `--color-border` rule. A section label sits above its controls.
+- Two panels frame the canvas: the **shapes panel** on the left at `--shapes-width` (the mark, file actions and the Shapes list; hidden with L) and the **controls rail** on the right at `--rail-width`. Both are full-height `--color-surface`, separated from the canvas by a 1 px `--color-border`. Sections are separated by `--space-3` and a `--color-border` rule. A section label sits above its controls.
+- **Shapes list rows:** `--control-height` tall, role glyph, a 24 px thumbnail on `--canvas-bg`, label in `--type-body`, repeat in `--type-micro` `--color-text-muted`, icon buttons for hide and lock. Selected rows: `--color-surface-raised` fill and a 2 px `--color-accent` bar on the left. Hidden rows: label in `--color-text-disabled`. Hovered rows outline their shape on the canvas in `--canvas-active`, 1.5 px. Hidden shapes are drawn on the canvas as a 1.25 px dashed (4 3) `--canvas-ghost` outline.
 - The canvas area has the ruler band along the top and left, then the canvas, then the hint line pinned at the bottom.
 - The ruler numbers whole cells with ticks at sub-steps; polar grids show ring numbers on the horizontal ruler and the ray angle on hover. It uses the same 24 px band as the cell ruler. (Taken from the "cutting mat" direction.)
 - Dialogs are centred, at most 560 px wide (export: 880 px with a preview), with `--space-4` padding, a 1 px `--color-border-control` border and no shadow. A `--color-bg` scrim at 72% opacity covers the rest.

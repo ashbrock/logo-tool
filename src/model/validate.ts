@@ -40,6 +40,8 @@ export function validateShape(s: Shape, doc: LogoDocument): string[] {
     if (!isInt(s.paint.endRadius) || s.paint.endRadius < 0) out.push(`${s.id}: end radius must be a non-negative integer of 1/240 cell`);
   }
   if (!isInt(s.jointRadius) || s.jointRadius < 0) out.push(`${s.id}: joint radius must be a non-negative integer of 1/240 cell`);
+  if (s.hidden !== undefined && s.hidden !== true) out.push(`${s.id}: hidden is stored only as true`);
+  if (s.locked !== undefined && s.locked !== true) out.push(`${s.id}: locked is stored only as true`);
   const r = s.repeat;
   if (r.kind === 'rotate') {
     if (!onLattice(r.centre, g)) out.push(`${s.id}: repeat centre not on the lattice`);

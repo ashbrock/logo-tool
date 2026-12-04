@@ -29,6 +29,10 @@ export interface UiState {
   readonly dialog: 'export' | 'new' | null;
   /** Shapes whose repeat centre (or mirror point) the next canvas click sets. */
   readonly pickCentre: readonly string[] | null;
+  /** The shape whose row is hovered or focused in the Shapes list, outlined on the canvas. */
+  readonly hoverShape: string | null;
+  /** The Shapes panel is open (L toggles it). */
+  readonly shapesPanel: boolean;
 }
 
 export type Action =
@@ -46,10 +50,12 @@ export type Action =
   | { type: 'arcPreview'; value: { count: number; index: number } | null }
   | { type: 'finishPlacing'; selectShape: boolean }
   | { type: 'dialog'; value: 'export' | 'new' | null }
-  | { type: 'pickCentre'; shapeIds: readonly string[] | null };
+  | { type: 'pickCentre'; shapeIds: readonly string[] | null }
+  | { type: 'hoverShape'; shapeId: string | null }
+  | { type: 'shapesPanel'; open?: boolean };
 
 export const initState = (doc: LogoDocument): UiState => ({
-  history: initHistory(doc), mode: 'place', selection: [], placing: null, status: null, paperPreview: false, strokeWidth: 30, arcArmed: false, arcIndex: 0, arcPreview: null, dialog: null, pickCentre: null,
+  history: initHistory(doc), mode: 'place', selection: [], placing: null, status: null, paperPreview: false, strokeWidth: 30, arcArmed: false, arcIndex: 0, arcPreview: null, dialog: null, pickCentre: null, hoverShape: null, shapesPanel: true,
 });
 
 /** Drop selection entries and the placing shape that no longer exist after an edit. */
@@ -97,6 +103,8 @@ export function reducer(s: UiState, a: Action): UiState {
       if (v === o || (v && o && v.count === o.count && v.index === o.index)) return s;
       return { ...s, arcPreview: v };
     }
+    case 'hoverShape': return s.hoverShape === a.shapeId ? s : { ...s, hoverShape: a.shapeId };
+    case 'shapesPanel': return { ...s, shapesPanel: a.open ?? !s.shapesPanel };
     case 'pickCentre': return { ...s, pickCentre: a.shapeIds };
     case 'dialog': return { ...s, dialog: a.value, ...(a.value ? { placing: null, arcArmed: false } : {}) };
     case 'finishPlacing': {

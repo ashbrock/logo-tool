@@ -26,6 +26,7 @@ export type Command =
   | { type: 'setJointRadius'; shapeId: string; value: Len240 }
   | { type: 'deleteShape'; shapeId: string }
   | { type: 'reorderShape'; shapeId: string; delta: number }
+  | { type: 'setShapeFlags'; shapeId: string; hidden?: boolean; locked?: boolean }
   | { type: 'rename'; name: string }
   | { type: 'defineRadius'; name: string; value: Len240 }
   | { type: 'setNamedRadius'; id: string; value: Len240 }
@@ -184,6 +185,12 @@ function reduce(doc: LogoDocument, c: Command): LogoDocument | string {
       const shapes = doc.shapes.slice(); const [s] = shapes.splice(i, 1); shapes.splice(j, 0, s!);
       return { ...doc, shapes };
     }
+    case 'setShapeFlags': return mapShape(doc, c.shapeId, (s) => {
+      const { hidden: _h, locked: _l, ...rest } = s;
+      const hidden = c.hidden ?? s.hidden, locked = c.locked ?? s.locked;
+      // Stored only when on, so documents without hidden or locked shapes are unchanged.
+      return { ...rest, ...(hidden ? { hidden: true } : {}), ...(locked ? { locked: true } : {}) };
+    }) ?? 'No such shape.';
     case 'rename': return { ...doc, name: c.name.trim() || doc.name };
     case 'defineRadius': {
       const [id, d1] = withId(doc, 'r');

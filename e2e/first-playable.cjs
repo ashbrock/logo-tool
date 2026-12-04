@@ -23,6 +23,13 @@ const fs = require('node:fs');
     await p.keyboard.press('Escape');
     const at = (x, y) => p.evaluate(([x, y]) => { const s = document.querySelector('svg.canvas'); const pt = s.createSVGPoint(); pt.x = x; pt.y = y; const q = pt.matrixTransform(s.getScreenCTM()); return [q.x, q.y]; }, [x, y]);
     const click = async (x, y) => { const [sx, sy] = await at(x, y); await p.mouse.move(sx, sy); await p.mouse.click(sx, sy); };
+    // Examples open from the New-mark dialog, under their grid type.
+    const openEx = async (preset, name) => {
+      await p.locator('.rail-head button', { hasText: 'New…' }).click();
+      await p.locator(`.grid-types button[data-preset="${preset}"]`).click();
+      await p.locator('.dialog.new-mark .examples button', { hasText: name }).click();
+      await p.waitForTimeout(100);
+    };
     const markD = () => p.evaluate(() => document.querySelector('svg.canvas > path:not([fill="none"])')?.getAttribute('d') ?? '');
     const pointCount = () => p.evaluate(() => document.querySelectorAll('svg.canvas rect[width]').length / 2 - 1);
 
@@ -95,7 +102,7 @@ const fs = require('node:fs');
       assert.match(widths, /1\.04419|0\.95581/);
     });
     await check('examples open and undo goes back', async () => {
-      await p.selectOption('#examples', 'sun');
+      await openEx('square', 'Sun (8-fold)');
       const sun = await markD();
       assert.ok(sun.length > 200, 'sun drawn');
       await p.keyboard.press('Control+z');
@@ -120,7 +127,7 @@ const fs = require('node:fs');
       assert.equal(await p.inputValue('#line-width'), '1/8');
     });
     await check('A arms arcs; Tab cycles centres; clicking places a true arc', async () => {
-      await p.selectOption('#examples', 'plus'); // start from a known document
+      await openEx('square', 'Plus with joint radius'); // start from a known document
       await p.keyboard.press('Control+z');
       await p.locator('button', { hasText: 'Clear mark' }).click();
       await p.keyboard.press('p');
@@ -182,8 +189,7 @@ const fs = require('node:fs');
       assert.match(await p.locator('#grid-label + .value').textContent(), /^Polar · 6 rings × 24 rays/);
       assert.ok(await p.evaluate(() => document.querySelectorAll('svg.canvas circle[fill="none"]').length >= 6), 'rings drawn');
     });
-    await check('examples follow the grid type: in the dialog per type, and grouped in the rail', async () => {
-      assert.equal(await p.locator('#examples optgroup').first().getAttribute('label'), 'Polar');
+    await check('examples follow the grid type selected in the New-mark dialog', async () => {
       await p.locator('.rail-head button', { hasText: 'New…' }).click();
       await p.locator('.grid-types button[data-preset="triangular"]').click();
       const names = await p.locator('.dialog.new-mark .examples button').allTextContents();
@@ -217,11 +223,10 @@ const fs = require('node:fs');
     });
 
     // ---- export ----
-    const openExample = async (id) => { await p.selectOption('#examples', id); await p.waitForTimeout(100); };
     const dl = async () => { const [d] = await Promise.all([p.waitForEvent('download'), p.locator('.dialog .btn.primary').click()]); return { name: d.suggestedFilename(), data: fs.readFileSync(await d.path()) }; };
     let svgFile = '';
     await check('⌘E opens Export; the preview renders; Esc closes and canvas keys work again', async () => {
-      await openExample('plus');
+      await openEx('square', 'Plus with joint radius');
       await p.keyboard.press('Control+e');
       await p.waitForSelector('.dialog.export .export-preview img', { timeout: 10000 });
       assert.ok(await p.evaluate(() => document.querySelector('.export-preview img').naturalWidth > 0));
@@ -273,6 +278,57 @@ const fs = require('node:fs');
       assert.equal((s.match(/<g /g) || []).length, 1);
       await p.locator('.dialog .seg button', { hasText: 'off' }).click();
       await p.keyboard.press('Escape');
+    });
+    // ---- shapes panel ----
+    const rows = () => p.locator('.shapes-list .shape-row');
+    await check('the Shapes list shows shapes in order, and a row click selects that shape’s points', async () => {
+      await openEx('square', 'Thunderbolt cut');
+      assert.equal(await rows().count(), 2);
+      assert.match(await rows().nth(1).locator('.role-glyph').getAttribute('aria-label'), /cut/);
+      await rows().nth(1).locator('.shape-main').click();
+      assert.equal(await p.locator('#point-label + .value').textContent(), '6 points');
+      assert.match(await rows().nth(1).getAttribute('class'), /selected/);
+    });
+    await check('hiding a shape leaves it out of the mark, draws it dashed, and the hint and export warn', async () => {
+      const before = await markD();
+      await rows().nth(1).locator('.icon-btn').first().click();
+      assert.notEqual(await markD(), before);
+      assert.ok(await p.evaluate(() => [...document.querySelectorAll('svg.canvas path')].some((e) => e.getAttribute('stroke') === 'var(--canvas-ghost)')));
+      // A status message holds the hint line for 4 s (SPEC.md §4.1); then it shows the hidden count.
+      await p.waitForFunction(() => document.querySelector('.hint').textContent.startsWith('1 hidden'), null, { timeout: 6000 });
+      await p.keyboard.press('Control+e');
+      await p.waitForSelector('.dialog.export');
+      assert.match(await p.locator('.dialog.export').textContent(), /hidden shape\(s\) are left out/);
+      await p.keyboard.press('Escape');
+      await rows().nth(1).locator('.icon-btn').first().click();
+      assert.equal(await markD(), before);
+    });
+    await check('a locked shape’s points can’t be selected (row, Ctrl+A or canvas)', async () => {
+      await rows().nth(0).locator('.icon-btn').nth(1).click();
+      await p.keyboard.press('Control+Shift+a');
+      assert.equal(await p.locator('#point-label + .value').textContent(), '6 points'); // only the cut's 6
+      await click(0, 0.5); // a corner of the locked block: acts like empty canvas, so nothing is selected
+      assert.equal(await p.locator('#point-label + .value').count(), 0);
+      await rows().nth(0).locator('.icon-btn').nth(1).click();
+    });
+    await check('reordering (drag, or Alt+↑) changes the result and undoes in one step', async () => {
+      const before = await markD();
+      await rows().nth(1).dragTo(rows().nth(0));
+      assert.match(await rows().nth(0).locator('.role-glyph').getAttribute('aria-label'), /cut/);
+      assert.notEqual(await markD(), before, 'a cut applied first removes nothing');
+      await p.keyboard.press('Control+z');
+      assert.equal(await markD(), before);
+      await rows().nth(1).locator('.shape-main').focus();
+      await p.keyboard.press('Alt+ArrowUp');
+      assert.match(await rows().nth(0).locator('.role-glyph').getAttribute('aria-label'), /cut/);
+      await p.keyboard.press('Control+z');
+    });
+    await check('L hides and shows the Shapes panel', async () => {
+      await p.locator('svg.canvas').click({ position: { x: 5, y: 5 } });
+      await p.keyboard.press('l');
+      assert.equal(await p.locator('.shapes-panel').isVisible(), false);
+      await p.keyboard.press('l');
+      assert.equal(await p.locator('.shapes-panel').isVisible(), true);
     });
     await check('hint line is on screen and there are no console errors', async () => {
       const bottom = await p.evaluate(() => document.querySelector('.hint').getBoundingClientRect().bottom);

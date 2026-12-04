@@ -3,7 +3,7 @@
 ## Project
 A browser-based geometric logo construction tool. The user picks a grid type, then builds a logo mark by placing points on the grid and connecting them. There is never free drawing: every point snaps to the grid. Points and grids are adjustable (size, corner radius, corner type), and finished marks export as SVG and PNG, optionally with the construction overlay.
 
-It is a construction tool for geometric marks, not a Figma or Illustrator replacement. Don't add features that push it in that direction (layers panels, effects, gradients, general-purpose pen tool).
+It is a construction tool for geometric marks, not a Figma or Illustrator replacement. Don't add features that push it in that direction (nested layers or groups, effects, gradients, general-purpose pen tool). A flat Shapes list in construction order (select, reorder, hide, lock) is in scope: it shows the recipe, not a stack of paint.
 
 This is a portfolio piece. Design quality, polish and clear decisions matter as much as functionality.
 
@@ -52,4 +52,4 @@ This is a portfolio piece. Design quality, polish and clear decisions matter as 
 - Keep a running `DECISIONS.md`: one or two lines per significant design or technical decision, with the reason. I'll use it for the portfolio write-up.
 
 ## Out of scope for v1
-Free drawing, accounts, cloud saving, collaboration, AI features, layers, effects and gradients.
+Free drawing, accounts, cloud saving, collaboration, AI features, nested layers and groups, effects and gradients.

@@ -60,6 +60,8 @@ export interface ShapeConstruction {
   readonly invalid: boolean;
   /** The shape's own outline contours (before merge, cut and intersect), for dashed construction. */
   readonly contours: readonly Contour[];
+  /** Hidden shapes are construction only (SPEC.md §6.12). */
+  readonly hidden?: boolean;
 }
 
 export function resolveShapes(doc: LogoDocument): { shapes: PlaneShape[]; issues: ShapeIssue[]; construction: ShapeConstruction[] } {
@@ -80,7 +82,7 @@ export function resolveShapes(doc: LogoDocument): { shapes: PlaneShape[]; issues
         const res = outlineClosed(pts, vs.map((v) => ({ type: v.corner, r: radiusCells(doc, v) })));
         for (const issue of res.issues) issues.push({ shapeId: s.id, kind: 'corner', issue });
         if (res.contour) contours = [res.contour];
-        construction.push({ shapeId: s.id, circles: res.circles, invalid: !res.contour, contours });
+        construction.push({ shapeId: s.id, circles: res.circles, invalid: !res.contour, contours, ...(s.hidden ? { hidden: true } : {}) });
       }
     } else {
       if (vs.length < 2) continue;
@@ -94,8 +96,9 @@ export function resolveShapes(doc: LogoDocument): { shapes: PlaneShape[]; issues
       for (const issue of res.issues) issues.push({ shapeId: s.id, kind: 'stroke', issue });
       contours = [...res.contours];
     }
-    if (!construction.some((c) => c.shapeId === s.id)) construction.push({ shapeId: s.id, circles: [], invalid: contours.length === 0, contours });
+    if (!construction.some((c) => c.shapeId === s.id)) construction.push({ shapeId: s.id, circles: [], invalid: contours.length === 0, contours, ...(s.hidden ? { hidden: true } : {}) });
     if (contours.length === 0) continue;
+    if (s.hidden) continue; // drawn as construction only, never part of the mark (SPEC.md §6.12)
     shapes.push({ id: s.id, role: s.role, contours, repeat: planeRepeat(doc, s), jointRadius: s.jointRadius / LEN });
   }
   return { shapes, issues, construction };
