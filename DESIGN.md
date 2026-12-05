@@ -9,7 +9,7 @@ The visual system. Use these tokens. Never invent colours, fonts or spacing valu
 Principles:
 1. **Construction is blue, the mark is bone, and selection is bright paper white with a dark halo.** You can tell these three layers apart at a glance.
 2. **Show geometry instead of numbers.** Radii are circles, arcs show their centres, and stroke widths show as guides. Numbers appear in the rail, second.
-3. **Monospace first.** IBM Plex Mono carries everything you read as data or operate. It is the only typeface: titles take weight, not a second family.
+3. **Monospace first.** IBM Plex Mono carries everything you read as data; IBM Plex Sans carries the words, so small labels stay readable.
 4. **The near-neutral ground is deliberate.** A low-chroma dark ground shifts the perceived weight of a mark the least.
 
 How it differs from the inspiration tool: warm bone fill (not pale blue-white), blue used only for construction, + crosses instead of dots for lattice points, open squares for points, a cell ruler, narrow grotesque headings, and different mode names (Place / Adjust / Tile).
@@ -77,11 +77,12 @@ Self-hosted (OFL), Latin and Latin Extended subsets only, with `font-display: sw
 
 | Token | Family | Weights / axes | Fallback |
 |---|---|---|---|
+| `--font-sans` | IBM Plex Sans | 400, 500, 600 | `system-ui, -apple-system, "Segoe UI", sans-serif` |
 | `--font-mono` | IBM Plex Mono | 400, 500, 600 | `ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace` |
 
 Segmented options use `--type-micro`, so labels like "intersect" fit.
 
-**One typeface.** IBM Plex Mono is used for everything: controls, labels, coordinates, hint line, ruler, dialogs, the mark name and dialog titles. Hierarchy comes from size and weight (600 for titles and headings), not from a second family. (Designer's direction: mono everywhere, no serif or display face.)
+**Pairing rule: words in Plex Sans, numbers in Plex Mono.** Plex Sans is used for labels, buttons, section headings, notes, dialogs, the hint line, shape rows, the mark name and dialog titles. Plex Mono is used for numbers you read as data (`.num`): a point's coordinates, repeat counts and steps, length fields and number inputs, export dimensions, the ruler, canvas labels and keyboard shortcuts. Mixed text such as "4 points" or "Square · 6 × 6" stays in Plex Sans with tabular figures. One family, two widths, so they match; hierarchy comes from size and weight (600 for titles and headings). (Designer's direction: readable sans for the interface, no serif.)
 
 ### 3.1 Scale
 
@@ -89,12 +90,12 @@ The ratio is about 1.17, with the base anchored at 13 px for dense desktop contr
 
 | Token | Size / line height | Family, weight | Use |
 |---|---|---|---|
-| `--type-micro` | 11 / 16 px | mono 400, tracking +0.02em | Ruler numbers, canvas labels, hint line |
-| `--type-label` | 11 / 16 px | mono 500, uppercase, tracking +0.08em | Rail section labels |
-| `--type-body` | 13 / 20 px | mono 400 | Control text, values, dialog body |
-| `--type-strong` | 13 / 20 px | mono 600 | Active segmented option, primary button |
-| `--type-heading` | 16 / 24 px | mono 600 | Mark name at the top of the shapes panel, dialog and sheet section headings |
-| `--type-title` | 20 / 28 px | mono 600 | Dialog titles |
+| `--type-micro` | 11 / 16 px | sans 400 (mono for ruler numbers and canvas labels) | Ruler numbers, canvas labels, hint line, notes |
+| `--type-label` | 11 / 16 px | sans 500, uppercase, tracking +0.08em | Rail section labels |
+| `--type-body` | 13 / 20 px | sans 400 (mono for values) | Control text, values, dialog body |
+| `--type-strong` | 13 / 20 px | sans 600 | Active segmented option, primary button |
+| `--type-heading` | 16 / 24 px | sans 600 | Mark name at the top of the shapes panel, dialog and sheet section headings |
+| `--type-title` | 20 / 28 px | sans 600 | Dialog titles |
 
 Numbers use `font-variant-numeric: tabular-nums` everywhere. Coordinates are written `(3, 1)` or `(1.5, 4)`, with two decimals only when sub-steps aren't halves (e.g. `0.30`, `(3.375, 2)` is shown as `(3⅜, 2)` when subdivision is 8). Radius and width are always shown in cells: as an exact fraction when it is a simple one (1/8, 7/24, 11/16, 1 1/2), otherwise as a decimal (0.3). See `SPEC.md` §6.6.
 

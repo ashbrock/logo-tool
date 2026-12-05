@@ -43,6 +43,7 @@
   --paper-radius: #3f87ad;
 
   /* §3 Typography (self-hosted in fonts.css) */
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
   /* §3.1 Scale: size / line height */

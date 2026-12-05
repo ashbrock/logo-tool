@@ -362,7 +362,7 @@ export function App() {
           <h2 class="label" id="point-label">Point</h2>
           {sel.length === 0 ? <p class="note">Select a point to set its corner.</p> : (
             <>
-              <p class="value">{sel.length === 1 ? `(${fmtCell(sel[0]!.at.u / g.subdivision)}, ${fmtCell(sel[0]!.at.v / g.subdivision)})` : `${sel.length} points`}</p>
+              <p class={`value${sel.length === 1 ? ' num' : ''}`}>{sel.length === 1 ? `(${fmtCell(sel[0]!.at.u / g.subdivision)}, ${fmtCell(sel[0]!.at.v / g.subdivision)})` : `${sel.length} points`}</p>
               <div class="seg" role="group" aria-label="Corner type">
                 {CORNERS.map((c) => (
                   <button type="button" aria-pressed={corner === c} onClick={() => dispatch({ type: 'command', command: { type: 'setCorner', vertexIds: sel.map((v) => v.id), corner: c }, label: 'Corner type' })}>{c === 'inward' ? 'in' : c}</button>
@@ -469,7 +469,7 @@ function RepeatControls({ repeat, grid, centre, picking, onPick, onChange }: { r
       {repeat.kind === 'rotate' ? (
         <div class="row radius">
           <button type="button" class="btn" aria-label="Fewer copies" onClick={() => onChange({ ...repeat, count: count(repeat.count - 1) })}>−</button>
-          <span class="value">×{repeat.count}</span>
+          <span class="value num">×{repeat.count}</span>
           <button type="button" class="btn" aria-label="More copies" onClick={() => onChange({ ...repeat, count: count(repeat.count + 1) })}>+</button>
           <button type="button" class="btn" aria-pressed={repeat.mirrored} onClick={() => onChange({ ...repeat, mirrored: !repeat.mirrored })}>Mirror</button>
         </div>
@@ -489,13 +489,13 @@ function RepeatControls({ repeat, grid, centre, picking, onPick, onChange }: { r
         <>
           <div class="row radius">
             <button type="button" class="btn" aria-label="Fewer copies" onClick={() => onChange({ ...repeat, count: count(repeat.count - 1) })}>−</button>
-            <span class="value">×{repeat.count}</span>
+            <span class="value num">×{repeat.count}</span>
             <button type="button" class="btn" aria-label="More copies" onClick={() => onChange({ ...repeat, count: count(repeat.count + 1) })}>+</button>
           </div>
           {(['u', 'v'] as const).map((axis) => (
             <div class="row radius">
               <button type="button" class="btn" aria-label={`Step ${axis === 'u' ? 'left' : 'up'}`} onClick={() => { const s = { ...repeat.step, [axis]: repeat.step[axis] - 1 }; if (s.u !== 0 || s.v !== 0) onChange({ ...repeat, step: lattice(s.u, s.v) }); }}>−</button>
-              <span class="value">{axis === 'u' ? 'step x' : 'step y'} {formatCells((repeat.step[axis] / sub) * LEN)}</span>
+              <span class="value">{axis === 'u' ? 'step x' : 'step y'} <span class="num">{formatCells((repeat.step[axis] / sub) * LEN)}</span></span>
               <button type="button" class="btn" aria-label={`Step ${axis === 'u' ? 'right' : 'down'}`} onClick={() => { const s = { ...repeat.step, [axis]: repeat.step[axis] + 1 }; if (s.u !== 0 || s.v !== 0) onChange({ ...repeat, step: lattice(s.u, s.v) }); }}>+</button>
             </div>
           ))}
