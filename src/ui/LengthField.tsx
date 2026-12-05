@@ -6,10 +6,13 @@
 import { useState } from 'preact/hooks';
 import { exportUnits, formatCells, parseCells } from './cells';
 import { radiusStep, stepRadius } from './steps';
+import { Tip } from './Tip';
 
 interface Props {
   id: string;
   label: string;
+  /** What it does, shown on hover or focus of the label. The unit and export size are added. */
+  tip?: string;
   /** 1/240 cell, or undefined when a multi-selection has mixed values. */
   value: number | undefined;
   min?: number;
@@ -18,7 +21,7 @@ interface Props {
   onChange: (value: number) => void;
 }
 
-export function LengthField({ id, label, value, min = 0, subdivision, unitsPerCell, onChange }: Props) {
+export function LengthField({ id, label, tip, value, min = 0, subdivision, unitsPerCell, onChange }: Props) {
   const shown = value === undefined ? '' : formatCells(value);
   // While typing, the field shows the draft; otherwise it always shows the stored value (no lag).
   const [draft, setDraft] = useState<string | null>(null);
@@ -35,11 +38,11 @@ export function LengthField({ id, label, value, min = 0, subdivision, unitsPerCe
 
   return (
     <div class="length-field">
-      <label class="field" for={id}>{label[0]!.toUpperCase() + label.slice(1)}</label>
+      <Tip as="label" class="field" htmlFor={id} tip={`${tip ? `${tip} ` : ''}In cells${value === undefined ? '' : ` (${exportUnits(value, unitsPerCell)} units in the export)`}.`}>{label[0]!.toUpperCase() + label.slice(1)}</Tip>
       <div class="row radius">
         <button type="button" class="btn" aria-label={`Smaller ${label}`} title="Shift: one grid step" disabled={value !== undefined && value <= min} onClick={(e) => step(-1, e.shiftKey)}>−</button>
         <input id={id} class={`length-input${error ? ' invalid' : ''}`} value={draft ?? shown} placeholder={value === undefined ? 'mixed' : ''} aria-label={`${label} in cells`}
-          aria-invalid={error} aria-describedby={`${id}-note`} spellcheck={false} inputMode="decimal"
+          aria-invalid={error} {...(error ? { 'aria-describedby': `${id}-note` } : {})} spellcheck={false} inputMode="decimal"
           onInput={(e) => { setDraft((e.target as HTMLInputElement).value); setError(false); }}
           onBlur={(e) => { if (draft !== null) commit((e.target as HTMLInputElement).value); }}
           onKeyDown={(e) => {
@@ -49,9 +52,7 @@ export function LengthField({ id, label, value, min = 0, subdivision, unitsPerCe
           }} />
         <button type="button" class="btn" aria-label={`Larger ${label}`} title="Shift: one grid step" onClick={(e) => step(1, e.shiftKey)}>+</button>
       </div>
-      <p class={`note${error ? ' bad' : ''}`} id={`${id}-note`}>
-        {error ? `Type a length in cells${min ? ` of at least ${formatCells(min)}` : ''}, e.g. 1/8 or 0.3.` : value === undefined ? 'Mixed values: type or step to set them all.' : `cells · ${exportUnits(value, unitsPerCell)} in export`}
-      </p>
+      {error ? <p class="note bad" id={`${id}-note`}>Type a length in cells{min ? ` of at least ${formatCells(min)}` : ''}, e.g. 1/8 or 0.3.</p> : null}
     </div>
   );
 }

@@ -23,6 +23,7 @@ import { loadSvgo, svgoNow } from '../export/svgo-loader';
 import { copySvg } from './clipboard';
 import { radiusStep, stepRadius } from './steps';
 import { LengthField } from './LengthField';
+import { Tip } from './Tip';
 import { formatCells } from './cells';
 import { download, fileStem } from '../export/png';
 
@@ -292,7 +293,7 @@ export function App() {
         </header>
 
         <section class="group shapes-section" aria-labelledby="shapes-label">
-          <h2 class="label" id="shapes-label">Shapes <span class="note">first applied at the top</span></h2>
+          <Tip as="h2" class="label" id="shapes-label" tip="Applied top to bottom: each shape adds to, cuts from or intersects what's above it. Drag a row to reorder; the eye hides, the lock stops editing.">Shapes</Tip>
           <ShapesList doc={doc} state={state} construction={evaluated.construction} dispatch={dispatch} />
           {hiddenCount ? <p class="note warn">{hiddenCount} hidden shape{hiddenCount === 1 ? ' is' : 's are'} left out of the mark.</p> : null}
         </section>
@@ -358,9 +359,10 @@ export function App() {
           </div>
         </section>
 
+        {sel.length === 0 ? null : (
         <section class="group" aria-labelledby="point-label">
-          <h2 class="label" id="point-label">Point</h2>
-          {sel.length === 0 ? <p class="note">Select a point to set its corner.</p> : (
+          <Tip as="h2" class="label" id="point-label" tip="Corner type and radius of the selected points. Drag the handle on the canvas, or press [ and ]. R cycles the corner type.">Point</Tip>
+          {(
             <>
               <p class={`value${sel.length === 1 ? ' num' : ''}`}>{sel.length === 1 ? `(${fmtCell(sel[0]!.at.u / g.subdivision)}, ${fmtCell(sel[0]!.at.v / g.subdivision)})` : `${sel.length} points`}</p>
               <div class="seg" role="group" aria-label="Corner type">
@@ -368,15 +370,17 @@ export function App() {
                   <button type="button" aria-pressed={corner === c} onClick={() => dispatch({ type: 'command', command: { type: 'setCorner', vertexIds: sel.map((v) => v.id), corner: c }, label: 'Corner type' })}>{c === 'inward' ? 'in' : c}</button>
                 ))}
               </div>
-              <LengthField id="point-radius" label="radius" value={radius240} subdivision={g.subdivision} unitsPerCell={doc.export.unitsPerCell}
+              <LengthField id="point-radius" label="radius" tip="Rounds the corner with a true arc around a circle of this size." value={radius240} subdivision={g.subdivision} unitsPerCell={doc.export.unitsPerCell}
                 onChange={(r) => dispatch({ type: 'command', command: { type: 'setRadius', vertexIds: sel.map((v) => v.id), radius: r }, label: 'Radius' })} />
             </>
           )}
         </section>
+        )}
 
+        {!firstShape ? null : (
         <section class="group" aria-labelledby="shape-label">
-          <h2 class="label" id="shape-label">Shape</h2>
-          {!firstShape ? <p class="note">Select a point to set its shape’s role.</p> : (
+          <Tip as="h2" class="label" id="shape-label" tip="Role, repeat and joint radius of the selected shapes. Keys: 1 add, 2 cut, 3 intersect.">Shape</Tip>
+          {(
             <>
             <p class="value">{firstShape.paint.kind === 'stroke' ? `Line · width ${formatCells(firstShape.paint.width)} cell` : 'Filled shape'}{shapeIds.length > 1 ? ` · ${shapeIds.length} shapes` : ''}</p>
             <div class="seg" role="group" aria-label="Role">
@@ -385,17 +389,16 @@ export function App() {
               ))}
             </div>
             <RepeatControls repeat={firstShape.repeat} grid={g} centre={gridCentre(g)} picking={!!state.pickCentre} onPick={() => dispatch({ type: 'pickCentre', shapeIds: state.pickCentre ? null : shapeIds })} onChange={(repeat) => shapeIds.forEach((id) => dispatch({ type: 'command', command: { type: 'setRepeat', shapeId: id, repeat }, label: 'Repeat' }))} />
-            <LengthField id="joint-radius" label="joint radius" value={same(shapes.map((sh) => sh.jointRadius))} subdivision={g.subdivision} unitsPerCell={doc.export.unitsPerCell}
+            <LengthField id="joint-radius" label="joint radius" tip="Rounds the corners this shape makes where it meets the shapes before it." value={same(shapes.map((sh) => sh.jointRadius))} subdivision={g.subdivision} unitsPerCell={doc.export.unitsPerCell}
               onChange={(v) => shapeIds.forEach((id) => dispatch({ type: 'command', command: { type: 'setJointRadius', shapeId: id, value: v }, label: 'Joint radius' }))} />
-            <p class="note">Rounds the corners this shape makes where it meets the shapes before it.</p>
             </>
           )}
         </section>
+        )}
 
         <section class="group" aria-labelledby="line-label">
-          <h2 class="label" id="line-label">Lines</h2>
-          <LengthField id="line-width" label="width" value={currentWidth} min={30} subdivision={g.subdivision} unitsPerCell={doc.export.unitsPerCell} onChange={setWidth} />
-          <p class="note">New paths draw as lines at this width. Closing one makes a filled shape.</p>
+          <Tip as="h2" class="label" id="line-label" tip="New paths draw as lines at this width. Closing one on its first point makes a filled shape; Enter keeps it a line.">Lines</Tip>
+          <LengthField id="line-width" label="width" tip="Width of the selected lines, and of new ones." value={currentWidth} min={30} subdivision={g.subdivision} unitsPerCell={doc.export.unitsPerCell} onChange={setWidth} />
         </section>
 
         <section class="group" aria-labelledby="view-label">
@@ -462,7 +465,7 @@ function RepeatControls({ repeat, grid, centre, picking, onPick, onChange }: { r
   const count = (n: number) => Math.max(2, Math.min(360, n));
   return (
     <div class="repeat">
-      <span class="label">Repeat</span>
+      <Tip class="label" tip="Live copies of this shape: rotate around a centre, mirror across a line, or step along a line. Edit the original and the copies follow.">Repeat</Tip>
       <div class="seg" role="group" aria-label="Repeat">
         {kinds.map(([k, label]) => <button type="button" aria-pressed={repeat.kind === k} onClick={() => repeat.kind !== k && onChange(start(k))}>{label}</button>)}
       </div>

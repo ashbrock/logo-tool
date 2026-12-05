@@ -113,7 +113,12 @@ const fs = require('node:fs');
     });
     await check('lengths can be typed as fractions or decimals, in cells', async () => {
       assert.equal(await p.inputValue('#line-width'), '1/8');
-      assert.match(await p.locator('#line-width-note').textContent(), /12\.5 in export/);
+      // Guidance is a hint on the label: hidden until hover, then shows the export size.
+      const tip = p.locator('label[for="line-width"] .tip');
+      assert.equal(await tip.isVisible(), false);
+      await p.locator('label[for="line-width"] .tip-anchor').hover();
+      assert.equal(await tip.isVisible(), true);
+      assert.match(await tip.textContent(), /12\.5 units in the export/);
       await p.fill('#line-width', '3/10');
       await p.press('#line-width', 'Enter');
       assert.equal(await p.inputValue('#line-width'), '0.3');

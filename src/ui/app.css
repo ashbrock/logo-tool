@@ -149,3 +149,18 @@ input.invalid { border-color: var(--color-danger); }
 
 /* Numbers and values stay in Plex Mono (DESIGN.md §3): coordinates, lengths, sizes, the ruler, keys. */
 .num, .length-input, input[type="number"], .export-meta, .ruler-num { font-family: var(--font-mono); }
+
+/* Hints (DESIGN.md §6): guidance on demand under a dotted-underlined label. */
+.tip-label { position: relative; display: inline-block; }
+.tip-anchor { text-decoration: underline dotted var(--color-text-disabled); text-underline-offset: var(--focus-width); cursor: help; }
+.tip-anchor:hover, .tip-anchor:focus-visible { text-decoration-color: var(--color-text-muted); }
+.tip {
+  display: none; position: absolute; top: calc(100% + var(--space-0-5)); left: 0; z-index: 20; width: max-content; max-width: var(--tip-width);
+  padding: var(--space-0-5) var(--space-1); background: var(--color-surface-raised); color: var(--color-text);
+  border: var(--border-width) solid var(--color-border-control); border-radius: var(--radius-control);
+  font-family: var(--font-sans); font-size: var(--type-micro-size); line-height: var(--type-micro-lh); font-weight: 400;
+  text-transform: none; letter-spacing: 0; white-space: normal; pointer-events: none;
+}
+.tip-anchor:hover + .tip, .tip-anchor:focus-visible + .tip { display: block; }
+.tip.up { top: auto; bottom: calc(100% + var(--space-0-5)); }
+.export-actions { z-index: 1; }

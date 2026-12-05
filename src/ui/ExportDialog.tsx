@@ -10,6 +10,7 @@ import { buildSvg, exportProblems, finishSvg, type Evaluation } from '../export/
 import { download, fileStem, pngSize, renderPng } from '../export/png';
 import { loadSvgo, svgoNow } from '../export/svgo-loader';
 import { copySvg } from './clipboard';
+import { Tip } from './Tip';
 import type { Action } from './state';
 
 type Format = 'svg' | 'png';
@@ -125,14 +126,14 @@ export function ExportDialog({ doc, evaluated, dispatch, onClose, onShow }: Prop
           </div>
 
           <div class="group">
-            <label class="label" for="export-colour">Mark colour</label>
+            <Tip as="label" class="label" htmlFor="export-colour" tip={s.overlay === 'dark' ? 'The dark overlay draws the mark in its own colour.' : 'One hex colour for the mark, e.g. #000000.'}>Mark colour</Tip>
             <div class="row">
               <span class="swatch" style={{ background: colourOk ? colour : 'transparent' }} aria-hidden="true" />
               <input id="export-colour" class={colourOk ? '' : 'invalid'} value={colour} spellcheck={false} disabled={s.overlay === 'dark'}
-                aria-invalid={!colourOk} aria-describedby="colour-msg"
+                aria-invalid={!colourOk} {...(!colourOk ? { 'aria-describedby': 'colour-msg' } : {})}
                 onInput={(e) => { const v = (e.target as HTMLInputElement).value.trim(); setColour(v); if (HEX.test(v)) set({ colour: v.toLowerCase() }); }} />
             </div>
-            <p class="note" id="colour-msg">{s.overlay === 'dark' ? 'The dark overlay draws the mark in its own colour.' : colourOk ? 'One hex colour, e.g. #000000.' : <span class="bad">Use six hex digits, e.g. #1a1a1a.</span>}</p>
+            {!colourOk ? <p class="note bad" id="colour-msg">Use six hex digits, e.g. #1a1a1a.</p> : null}
           </div>
 
           <div class="group">
@@ -158,11 +159,10 @@ export function ExportDialog({ doc, evaluated, dispatch, onClose, onShow }: Prop
               <div class="seg" role="group" aria-labelledby="size-label">
                 {SIZES.map((n) => <button type="button" aria-pressed={s.pngSize === n} onClick={() => set({ pngSize: n })}>{n}</button>)}
               </div>
-              <span class="label" id="bg-label">Background</span>
+              <Tip class="label" id="bg-label" tip="Transparent or white. With the construction overlay on, the PNG uses the overlay's background.">Background</Tip>
               <div class="seg" role="group" aria-labelledby="bg-label">
                 {(['transparent', 'white'] as const).map((b) => <button type="button" aria-pressed={!overlayOn && pngBg === b} disabled={overlayOn} onClick={() => set({ pngBackground: b })}>{b}</button>)}
               </div>
-              {overlayOn ? <p class="note">The construction overlay brings its own background.</p> : null}
             </div>
           ) : null}
 

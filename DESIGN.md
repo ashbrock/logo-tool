@@ -117,6 +117,7 @@ Numbers use `font-variant-numeric: tabular-nums` everywhere. Coordinates are wri
 |---|---|---|
 | `--rail-width` | 240 px | Controls rail (right) |
 | `--shapes-width` | 200 px | Shapes panel (left), collapsible |
+| `--tip-width` | 176 px | Maximum width of a hint (fits inside the shapes panel) |
 | `--hint-height` | 32 px | Hint line height |
 | `--ruler-size` | 24 px | Ruler band thickness |
 | `--control-height` | 32 px | Buttons, inputs, segmented controls, selects |
@@ -172,6 +173,8 @@ All interactive elements have every state below. Colours are given as tokens.
 | **Disabled** | text `--color-text-disabled`, border `--color-border`, no hover, `cursor: not-allowed`, still focusable when it has a reason tooltip | same | — |
 | **Loading** | label replaced by "Rendering 2048 px…", button disabled, no spinner | — | — |
 | **Error** | — | border `--color-danger`, message below in `--type-micro` `--color-danger` | invalid ring: 1.5 px `--canvas-invalid` circle at 14 px |
+
+**Hint (guidance on demand).** Explanations live behind the label they explain, not as permanent notes. A label with guidance has a dotted `--color-text-disabled` underline (`--color-text-muted` on hover and focus) and a help cursor. It is focusable, and on hover or keyboard focus shows the text below it (above it when the label is in the lower 40% of the window, so it stays on screen): `--type-micro` sans, `--color-text` on `--color-surface-raised`, a 1 px `--color-border-control` border, `--radius-control`, at most `--tip-width` wide, no shadow, no animation. The text is also the label's accessible description. Errors and warnings are never hidden in hints; they stay visible.
 
 Screen-level states:
 

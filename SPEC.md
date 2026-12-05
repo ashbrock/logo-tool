@@ -68,6 +68,7 @@ There is **one working screen** plus two dialogs. Exact sizes, colours and type 
   7. **View:** grid lines, construction circles, paper preview.
   8. **Export…** (primary action) and **Copy SVG**, pinned to the bottom of the rail so they stay reachable while it scrolls.
 - **Canvas** fills the rest. It shows a cell ruler along the top and left edges, the grid, construction, the mark, points, selection and the snap preview. It pans and zooms but doesn't rotate.
+- **Guidance is on demand.** Section titles and field labels that need explaining (Shapes, Point, Shape, Repeat, Lines, every length field, export colour and background) show it on hover or keyboard focus (DESIGN.md §6, "Hint"). The Point and Shape sections appear only when something is selected. Errors and warnings stay visible.
 - **Hint line** is pinned under the canvas. It shows 3–5 shortcuts for the current mode and state, and replaces them for 4 s with a status message after an event (e.g. "Radius clamped to 0.42 at (3, 1)"). It's also an `aria-live="polite"` region.
 
 ### 4.2 New-mark dialog
