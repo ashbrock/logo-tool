@@ -54,7 +54,7 @@ There is **one working screen** plus two dialogs. Exact sizes, colours and type 
 │ (list, in │  hint line                      │────────────│
 │  order)   │                                 │ Export…    │
 └───────────┴─────────────────────────────────┴────────────┘
-  200 px, L hides                                 240 px
+  280 px, L hides                                 280 px
 ```
 
 - **Shapes panel** (left, `--shapes-width`, collapsible with L): the mark's name, New, Open project file, Save project file, undo and redo, then the **Shapes list** (§6.12). Examples are opened from the New-mark dialog (§4.2).

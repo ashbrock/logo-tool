@@ -115,9 +115,9 @@ Numbers use `font-variant-numeric: tabular-nums` everywhere. Coordinates are wri
 
 | Token | Value | Use |
 |---|---|---|
-| `--rail-width` | 240 px | Controls rail (right) |
-| `--shapes-width` | 200 px | Shapes panel (left), collapsible |
-| `--tip-width` | 176 px | Maximum width of a hint (fits inside the shapes panel) |
+| `--rail-width` | 280 px | Controls rail (right) |
+| `--shapes-width` | 280 px | Shapes panel (left), collapsible |
+| `--tip-width` | 248 px | Maximum width of a hint (fits inside a panel) |
 | `--hint-height` | 32 px | Hint line height |
 | `--ruler-size` | 24 px | Ruler band thickness |
 | `--control-height` | 32 px | Buttons, inputs, segmented controls, selects |
