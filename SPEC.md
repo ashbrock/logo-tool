@@ -43,30 +43,30 @@ There is **one working screen** plus two dialogs. Exact sizes, colours and type 
 ### 4.1 Working screen
 
 ```
-┌───────────┬─────────────────────────────────┬────────────┐
-│ MARK      │  ruler (cells)                  │ GRID       │
-│ name      │ ┌─────────────────────────────┐ │ MODE       │
-│ New/Open/ │ │                             │ │ POINT      │
-│ Save      │ │        CANVAS (SVG)         │ │ SHAPE      │
-│ undo/redo │ │ grid · construction · mark  │ │ LINES      │
-│───────────│ │                             │ │ VIEW       │
-│ SHAPES    │ └─────────────────────────────┘ │            │
-│ (list, in │  hint line                      │────────────│
-│  order)   │                                 │ Export…    │
-└───────────┴─────────────────────────────────┴────────────┘
-  280 px, L hides                                 280 px
+┌──────────────────────────────────────────────────────────────────┐
+│ [logo ▾] │ ↶ ↷ │ ⊕ ➤          Mark name          Copy SVG  Export… │  header
+├───────────┬─────────────────────────────────┬────────────────────┤
+│ SHAPES    │  ruler (cells)                  │ GRID               │
+│ (list, in │ ┌─────────────────────────────┐ │ POINT  (selection) │
+│  order)   │ │        CANVAS (SVG)         │ │ SHAPE  (selection) │
+│           │ │ grid · construction · mark  │ │ LINES              │
+│           │ └─────────────────────────────┘ │ VIEW               │
+│           │  hint line                      │                    │
+└───────────┴─────────────────────────────────┴────────────────────┘
+  280 px, L hides                                   280 px
 ```
 
-- **Shapes panel** (left, `--shapes-width`, collapsible with L): the mark's name, New, Open project file, Save project file, undo and redo, then the **Shapes list** (§6.12). Examples are opened from the New-mark dialog (§4.2).
+- **Header** (full width, `--header-height`): the logo with a chevron opening the file menu (New…, Open… ⌘O, Save ⌘S); undo and redo as icon buttons; the two tools as icon buttons (Place, a crosshair, P; Adjust, a pointer, V); the mark's name, centred and editable in place; Copy SVG (secondary) and Export… (primary) at the right.
+- **Shapes panel** (left, `--shapes-width`, collapsible with L): the **Shapes list** (§6.12). Examples are opened from the New-mark dialog (§4.2).
 - **Rail** (right, `--rail-width`). From top to bottom:
-  1. **Mark:** moved to the shapes panel.
+  1. **Mark** and **Mode:** moved to the header.
   2. **Grid:** type (read-only once points exist), size in cells, subdivision, and type parameters (slant, isometric ratio, rotation, polar rings and rays, typographic rows). Also snap targets (whole cells / sub-steps).
   3. **Mode:** Place · Adjust · Tile.
   4. **Point** (shown when points are selected): coordinates, corner type (auto, outer, round, inward), radius. Mixed values in a multi-selection show as "mixed".
   5. **Shape** (shown when a shape is selected): paint (fill/stroke), stroke width, cap and join, role (add/cut/intersect), plus actions: mirror, rotate by the grid step, duplicate, delete.
   6. **Symmetry:** off, or the grid's own symmetries (§6.9).
   7. **View:** grid lines, construction circles, paper preview.
-  8. **Export…** (primary action) and **Copy SVG**, pinned to the bottom of the rail so they stay reachable while it scrolls.
+  8. **Export…** and **Copy SVG:** moved to the header.
 - **Canvas** fills the rest. It shows a cell ruler along the top and left edges, the grid, construction, the mark, points, selection and the snap preview. It pans and zooms but doesn't rotate.
 - **Guidance is on demand.** Section titles and field labels that need explaining (Shapes, Point, Shape, Repeat, Lines, every length field, export colour and background) show it on hover or keyboard focus (DESIGN.md §6, "Hint"). The Point and Shape sections appear only when something is selected. Errors and warnings stay visible.
 - **Hint line** is pinned under the canvas. It shows 3–5 shortcuts for the current mode and state, and replaces them for 4 s with a status message after an event (e.g. "Radius clamped to 0.42 at (3, 1)"). It's also an `aria-live="polite"` region.

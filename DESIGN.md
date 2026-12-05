@@ -115,6 +115,7 @@ Numbers use `font-variant-numeric: tabular-nums` everywhere. Coordinates are wri
 
 | Token | Value | Use |
 |---|---|---|
+| `--header-height` | 48 px | Header bar |
 | `--rail-width` | 280 px | Controls rail (right) |
 | `--shapes-width` | 280 px | Shapes panel (left), collapsible |
 | `--tip-width` | 248 px | Maximum width of a hint (fits inside a panel) |
@@ -152,6 +153,7 @@ Numbers use `font-variant-numeric: tabular-nums` everywhere. Coordinates are wri
 
 ## 5. Layout
 
+- A **header** spans the top at `--header-height` on `--color-surface` with a 1 px `--color-border` below. Left: the logo (a 20 px mark in `--color-text`, a neutral placeholder until the brand logo arrives) with a `--color-text-muted` chevron, opening a menu (`--color-surface-raised`, 1 px `--color-border-control`, rows `--control-height`, shortcuts as `kbd`); a 1 px `--color-border` divider; undo and redo icon buttons; a divider; the Place (crosshair) and Adjust (pointer) tool icons, the active one filled `--color-accent` with `--color-on-accent` icon. Centre: the mark name in `--type-body` 600, edited in place (border appears on hover and focus). Right: Copy SVG (secondary) then Export… (primary). Icons are 16 px line drawings, 1.5 px, `currentColor`.
 - Two panels frame the canvas: the **shapes panel** on the left at `--shapes-width` (the mark, file actions and the Shapes list; hidden with L) and the **controls rail** on the right at `--rail-width`. Both are full-height `--color-surface`, separated from the canvas by a 1 px `--color-border`. Sections are separated by `--space-3` and a `--color-border` rule. A section label sits above its controls.
 - **Shapes list rows:** `--control-height` tall, role glyph, a 24 px thumbnail on `--canvas-bg`, label in `--type-body`, repeat in `--type-micro` `--color-text-muted`, icon buttons for hide and lock. Selected rows: `--color-surface-raised` fill and a 2 px `--color-accent` bar on the left. Hidden rows: label in `--color-text-disabled`. Hovered rows outline their shape on the canvas in `--canvas-active`, 1.5 px. Hidden shapes are drawn on the canvas as a 1.25 px dashed (4 3) `--canvas-ghost` outline.
 - The canvas area has the ruler band along the top and left, then the canvas, then the hint line pinned at the bottom.

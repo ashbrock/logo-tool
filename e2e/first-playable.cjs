@@ -23,9 +23,14 @@ const fs = require('node:fs');
     await p.keyboard.press('Escape');
     const at = (x, y) => p.evaluate(([x, y]) => { const s = document.querySelector('svg.canvas'); const pt = s.createSVGPoint(); pt.x = x; pt.y = y; const q = pt.matrixTransform(s.getScreenCTM()); return [q.x, q.y]; }, [x, y]);
     const click = async (x, y) => { const [sx, sy] = await at(x, y); await p.mouse.move(sx, sy); await p.mouse.click(sx, sy); };
+    // New, Open and Save live in the header's logo menu.
+    const fileMenu = async (item) => {
+      await p.locator('.logo-menu').click();
+      await p.locator('.menu [role="menuitem"]', { hasText: item }).click();
+    };
     // Examples open from the New-mark dialog, under their grid type.
     const openEx = async (preset, name) => {
-      await p.locator('.rail-head button', { hasText: 'New…' }).click();
+      await fileMenu('New…');
       await p.locator(`.grid-types button[data-preset="${preset}"]`).click();
       await p.locator('.dialog.new-mark .examples button', { hasText: name }).click();
       await p.waitForTimeout(100);
@@ -38,7 +43,7 @@ const fs = require('node:fs');
       assert.equal(await markD(), 'M2 2H6V6H2Z');
     });
     await check('closing switches to Adjust with the shape selected and outlined', async () => {
-      assert.equal(await p.locator('.seg button[aria-pressed="true"]').first().textContent(), 'Adjust V');
+      assert.equal(await p.getAttribute('.tools button[aria-label="Adjust"]', 'aria-pressed'), 'true');
       assert.equal(await p.locator('.value').filter({ hasText: 'points' }).first().textContent(), '4 points');
       assert.ok(await p.evaluate(() => [...document.querySelectorAll('svg.canvas path')].some((e) => e.getAttribute('stroke') === 'var(--canvas-selection)')));
     });
@@ -168,7 +173,7 @@ const fs = require('node:fs');
     });
     await check('Save downloads the mark as a project file, and Open brings it back', async () => {
       const markBefore = await markD();
-      const [d] = await Promise.all([p.waitForEvent('download'), p.locator('.rail-head button', { hasText: 'Save' }).click()]);
+      const [d] = await Promise.all([p.waitForEvent('download'), fileMenu('Save')]);
       assert.match(d.suggestedFilename(), /\.logo\.json$/);
       const file = await d.path();
       await p.locator('button', { hasText: 'Clear mark' }).click();
@@ -185,7 +190,7 @@ const fs = require('node:fs');
     });
     // ---- grids ----
     await check('New… offers every grid type, and creates the chosen one', async () => {
-      await p.locator('.rail-head button', { hasText: 'New…' }).click();
+      await fileMenu('New…');
       await p.waitForSelector('.dialog.new-mark');
       assert.equal(await p.locator('.grid-types button').count(), 5);
       await p.locator('.grid-types button[data-preset="polar"]').click();
@@ -195,7 +200,7 @@ const fs = require('node:fs');
       assert.ok(await p.evaluate(() => document.querySelectorAll('svg.canvas circle[fill="none"]').length >= 6), 'rings drawn');
     });
     await check('examples follow the grid type selected in the New-mark dialog', async () => {
-      await p.locator('.rail-head button', { hasText: 'New…' }).click();
+      await fileMenu('New…');
       await p.locator('.grid-types button[data-preset="triangular"]').click();
       const names = await p.locator('.dialog.new-mark .examples button').allTextContents();
       assert.ok(names.length >= 2 && names.includes('Nested chevrons') && !names.includes('Sun (8-fold)'), names.join(', '));
@@ -210,7 +215,7 @@ const fs = require('node:fs');
     });
     await check('an isometric 2:3 grid snaps to its 2:3 slopes', async () => {
       await p.keyboard.press('Control+z'); await p.keyboard.press('Control+z'); await p.keyboard.press('Control+z'); await p.keyboard.press('Control+z'); await p.keyboard.press('Control+z');
-      await p.locator('.rail-head button', { hasText: 'New…' }).click();
+      await fileMenu('New…');
       await p.locator('.grid-types button[data-preset="isometric"]').click();
       await p.locator('.dialog.new-mark .seg button', { hasText: '2:3' }).click();
       await p.locator('.dialog.new-mark button', { hasText: 'Create' }).click();
@@ -221,7 +226,7 @@ const fs = require('node:fs');
       assert.match(d, /2\.66667/); assert.match(d, /1\.33333/); assert.match(d, /Z$/);
     });
     await check('back to a square grid for the remaining checks', async () => {
-      await p.locator('.rail-head button', { hasText: 'New…' }).click();
+      await fileMenu('New…');
       await p.locator('.grid-types button[data-preset="square"]').click();
       await p.locator('.dialog.new-mark button', { hasText: 'Create' }).click();
       assert.match(await p.locator('#grid-label + .value').textContent(), /^Square · 6 × 6/);
@@ -238,7 +243,7 @@ const fs = require('node:fs');
       await p.keyboard.press('Escape');
       assert.equal(await p.locator('.dialog').count(), 0);
       await p.keyboard.press('p');
-      assert.equal(await p.locator('.seg button[aria-pressed="true"]').first().textContent(), 'Place P');
+      assert.equal(await p.getAttribute('.tools button[aria-label="Place points"]', 'aria-pressed'), 'true');
     });
     await check('Download SVG: one clean path per piece (no transforms, only M L H V A Z)', async () => {
       await p.keyboard.press('Control+e');
@@ -334,6 +339,33 @@ const fs = require('node:fs');
       assert.equal(await p.locator('.shapes-panel').isVisible(), false);
       await p.keyboard.press('l');
       assert.equal(await p.locator('.shapes-panel').isVisible(), true);
+    });
+    await check('the header: logo menu by keyboard, undo/redo icons, editable name, Export and Copy SVG', async () => {
+      await p.locator('.logo-menu').focus();
+      await p.keyboard.press('ArrowDown');
+      assert.equal(await p.locator('.menu').isVisible(), true);
+      await p.waitForFunction(() => document.activeElement?.textContent === 'New…', null, { timeout: 2000 });
+      await p.keyboard.press('ArrowDown');
+      assert.match(await p.evaluate(() => document.activeElement?.textContent), /^Open…/);
+      await p.keyboard.press('Escape');
+      assert.equal(await p.locator('.menu').count(), 0);
+      assert.equal(await p.evaluate(() => document.activeElement?.classList.contains('logo-menu')), true);
+      await p.fill('#mark-name', 'Header test');
+      await p.press('#mark-name', 'Enter');
+      assert.equal(await p.inputValue('#mark-name'), 'Header test');
+      await p.locator('.app-header button[aria-label="Undo"]').click();
+      assert.notEqual(await p.inputValue('#mark-name'), 'Header test');
+      await p.locator('.app-header button[aria-label="Redo"]').click();
+      assert.equal(await p.inputValue('#mark-name'), 'Header test');
+      await p.locator('.app-header .btn.primary', { hasText: 'Export' }).click();
+      await p.waitForSelector('.dialog.export');
+      await p.keyboard.press('Escape');
+      assert.equal(await p.locator('.app-header .btn', { hasText: 'Copy SVG' }).isEnabled(), true);
+      await p.locator('.tools button[aria-label="Place points"]').click();
+      assert.equal(await p.getAttribute('.tools button[aria-label="Place points"]', 'aria-pressed'), 'true');
+      assert.equal(await p.locator('svg.canvas.mode-place').count(), 1);
+      await p.locator('.tools button[aria-label="Adjust"]').click();
+      assert.equal(await p.locator('svg.canvas.mode-adjust').count(), 1);
     });
     await check('hint line is on screen and there are no console errors', async () => {
       const bottom = await p.evaluate(() => document.querySelector('.hint').getBoundingClientRect().bottom);

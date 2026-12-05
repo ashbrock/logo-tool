@@ -24,6 +24,7 @@ import { copySvg } from './clipboard';
 import { radiusStep, stepRadius } from './steps';
 import { LengthField } from './LengthField';
 import { Tip } from './Tip';
+import { Header } from './Header';
 import { formatCells } from './cells';
 import { download, fileStem } from '../export/png';
 
@@ -276,21 +277,15 @@ export function App() {
 
   return (
     <div class={`app${state.shapesPanel ? '' : ' no-shapes'}`}>
+      <Header name={doc.name} onRename={(name) => dispatch({ type: 'command', command: { type: 'rename', name }, label: 'Rename' })}
+        canUndo={state.history.past.length > 0} canRedo={state.history.future.length > 0}
+        onUndo={() => dispatch({ type: 'undo' })} onRedo={() => dispatch({ type: 'redo' })}
+        onNew={() => dispatch({ type: 'dialog', value: 'new' })} onOpen={() => fileInput.current?.click()} onSave={() => saveProject(doc)}
+        onExport={() => dispatch({ type: 'dialog', value: 'export' })} onCopy={() => void quickCopy()}
+        copyBlocked={blocked[0]?.text ?? null} autosaveOff={!initial.autosave}
+        mode={state.mode} onMode={(mode) => dispatch({ type: 'mode', mode })} />
       <aside class="shapes-panel" aria-label="Mark and shapes" hidden={!state.shapesPanel}>
-        <header class="rail-head">
-          <input class="mark-name" id="mark-name" aria-label="Mark name" value={doc.name} onChange={(e) => dispatch({ type: 'command', command: { type: 'rename', name: (e.target as HTMLInputElement).value }, label: 'Rename' })} />
-          <div class="row">
-            <button type="button" class="btn" onClick={() => dispatch({ type: 'dialog', value: 'new' })} title="Start a new mark on any grid type">New…</button>
-            <button type="button" class="btn" onClick={() => fileInput.current?.click()} title="Open a .logo.json project file (⌘O)">Open…</button>
-            <button type="button" class="btn" onClick={() => saveProject(doc)} title="Save this mark as a .logo.json project file (⌘S)">Save</button>
-            <input ref={fileInput} type="file" accept=".json,application/json" hidden onChange={(e) => { const f = (e.target as HTMLInputElement).files?.[0]; (e.target as HTMLInputElement).value = ''; if (f) void openProject(f); }} />
-          </div>
-          <div class="row">
-            <button type="button" class="btn" disabled={state.history.past.length === 0} onClick={() => dispatch({ type: 'undo' })} aria-label="Undo">Undo</button>
-            <button type="button" class="btn" disabled={state.history.future.length === 0} onClick={() => dispatch({ type: 'redo' })} aria-label="Redo">Redo</button>
-          </div>
-          {!initial.autosave ? <p class="note warn">Not autosaving in this browser.</p> : null}
-        </header>
+        <input ref={fileInput} type="file" accept=".json,application/json" hidden onChange={(e) => { const f = (e.target as HTMLInputElement).files?.[0]; (e.target as HTMLInputElement).value = ''; if (f) void openProject(f); }} />
 
         <section class="group shapes-section" aria-labelledby="shapes-label">
           <Tip as="h2" class="label" id="shapes-label" tip="Applied top to bottom: each shape adds to, cuts from or intersects what's above it. Drag a row to reorder; the eye hides, the lock stops editing.">Shapes</Tip>
@@ -351,14 +346,6 @@ export function App() {
           {doc.shapes.length === 0 ? <button type="button" class="link" onClick={() => dispatch({ type: 'dialog', value: 'new' })}>Change grid type…</button> : null}
         </section>
 
-        <section class="group" aria-labelledby="mode-label">
-          <h2 class="label" id="mode-label">Mode</h2>
-          <div class="seg" role="group" aria-labelledby="mode-label">
-            <button type="button" aria-pressed={state.mode === 'place'} onClick={() => dispatch({ type: 'mode', mode: 'place' })}>Place <kbd>P</kbd></button>
-            <button type="button" aria-pressed={state.mode === 'adjust'} onClick={() => dispatch({ type: 'mode', mode: 'adjust' })}>Adjust <kbd>V</kbd></button>
-          </div>
-        </section>
-
         {sel.length === 0 ? null : (
         <section class="group" aria-labelledby="point-label">
           <Tip as="h2" class="label" id="point-label" tip="Corner type and radius of the selected points. Drag the handle on the canvas, or press [ and ]. R cycles the corner type.">Point</Tip>
@@ -412,10 +399,6 @@ export function App() {
             {issues.slice(0, 3).map((i) => <p class={i.kind === 'corner' && i.issue.kind === 'no-tangent' ? 'note bad' : 'note warn'}>{describe(i)}</p>)}
           </section>
         ) : null}
-        <section class="group export-actions" aria-label="Export">
-          <button type="button" class="btn primary" title="Export SVG or PNG (⌘E)" aria-keyshortcuts="Meta+E" onClick={() => dispatch({ type: 'dialog', value: 'export' })}>Export…</button>
-          <button type="button" class="btn" disabled={blocked.length > 0} title={blocked[0]?.text ?? 'Copy the SVG with the current export settings (⌘⇧C)'} aria-keyshortcuts="Meta+Shift+C" onClick={() => void quickCopy()}>Copy SVG</button>
-        </section>
       </aside>
     </div>
   );
